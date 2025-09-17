@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluke Electronics - Quotation Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.4;
+            padding: 20px;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        header {
+            background: #0056b3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .form-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        h2 {
+            margin-bottom: 12px;
+            color: #0056b3;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 6px;
+            font-size: 18px;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        button {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+        
+        button:hover {
+            background: #003d82;
+        }
+        
+        .download-btn {
+            background: #28a745;
+        }
+        
+        .download-btn:hover {
+            background: #1e7e34;
+        }
+        
+        .quotation {
+            padding: 25px;
+            background: white;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+        
+        .quotation-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0056b3;
+        }
+        
+        .company-info {
+            margin-bottom: 15px;
+        }
+        
+        .quotation-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            margin-bottom: 8px;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        
+        .summary-table {
+            width: 50%;
+            margin-left: auto;
+        }
+        
+        .terms-section {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-size: 11px;
+        }
+        
+        .signature-area {
+            margin-top: 30px;
+            text-align: right;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .product-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .product-controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+            grid-column: span 2;
+        }
+        
+        .remove-product {
+            background: #dc3545;
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+        
+        .remove-product:hover {
+            background: #bd2130;
+        }
+        
+        @media (max-width: 768px) {
+            .quotation-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-table {
+                width: 100%;
+            }
+            
+            .product-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Hidden PDF container */
+        #pdfContainer {
+            position: absolute;
+            left: -9999px;
+            width: 210mm;
+        }
+        
+        .pdf-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 10mm auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            background-color: white;
+            box-sizing: border-box;
+            font-size: 12px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        
+        .pdf-page .quotation-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0056b3;
+        }
+        
+        .pdf-page .customer-info {
+            margin-bottom: 20px;
+        }
+        
+        .pdf-page .ship-to {
+            margin: 20px 0;
+        }
+        
+        .pdf-page table {
+            font-size: 11px;
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .pdf-page th, 
+        .pdf-page td {
+            padding: 4px;
+            border: 1px solid #333;
+            text-align: left;
+        }
+        
+        .pdf-page th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .pdf-page .summary-table {
+            width: 50%;
+            margin-left: auto;
+            margin-top: 20px;
+        }
+        
+        .pdf-page .terms-section {
+            margin-top: 20px;
+            font-size: 10px;
+        }
+        
+        .pdf-page .signature-area {
+            margin-top: 30px;
+            text-align: right;
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0056b3;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <div>Generating PDF...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Fluke Electronics - Quotation Generator</h1>
+            <p>Create and download professional quotations</p>
+        </header>
+        
+        <div class="content">
+            <div class="form-section">
+                <h2>Company Information</h2>
+                
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" value="Fluke Electronics">
+                </div>
+                
+                <div class="form-group">
+                    <label for="companyAddress">Address</label>
+                    <textarea id="companyAddress" rows="2">PO Box 9090 EVERETT WA 98206-9090</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" value="425.446.6780">
+                </div>
+                
+                <div class="form-group">
+                    <label for="fax">Fax</label>
+                    <input type="text" id="fax" value="425.446.6850">
+                </div>
+                
+                <div class="form-group">
+                    <label for="taxId">FED TAX ID</label>
+                    <input type="text" id="taxId" value="91-2171817">
+                </div>
+                
+                <div class="form-group">
+                    <label for="duns">DUNS NO</label>
+                    <input type="text" id="duns" value="00 268 7614">
+                </div>
+                
+                <div class="form-group">
+                    <label for="samUei">SAM UEI</label>
+                    <input type="text" id="samUei" value="YASLYT9J7TX5">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Quotation Details</h2>
+                
+                <div class="form-group">
+                    <label for="quoteNumber">Quote Number</label>
+                    <input type="text" id="quoteNumber" value="33170689">
+                </div>
+                
+                <div class="form-group">
+                    <label for="quoteDate">Date</label>
+                    <input type="date" id="quoteDate" value="2025-09-16">
+                </div>
+                
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date" id="expiryDate" value="2025-10-16">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" value="HOOP E SOLUTIONS INC">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerAddress">Customer Address</label>
+                    <textarea id="customerAddress" rows="3">FROM: FLUKE PROCESS INSTRUMENTS
+6920 SEAWAY BLVD
+EVERETT WA 98203
+United States</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerNo">Customer No</label>
+                    <input type="text" id="customerNo" value="3039331">
+                </div>
+                
+                <div class="form-group">
+                    <label for="shipTo">Ship To</label>
+                    <textarea id="shipTo" rows="4">Nohammed Goni
+Hoop E Solutions Inc
+1155 Walton Ave. 4B
+Bronx, NY 10452
+goniiu@gmail.com</textarea>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Terms & Conditions</h2>
+                <div class="form-group">
+                    <label for="termsConditions">Custom Terms & Conditions</label>
+                    <textarea id="termsConditions" rows="6">THIS QUOTATION IS FOR USA END USE ONLY. IF EXPORTING, THIS QUOTATION IS VOID. PLEASE CONTACT FLUKE INTERNATIONAL VIA EMAIL AT FLUKEINT.PURCHASEORDERS@FLUKE.COM FOR CORRECT PRICING.
+
+SHIP WKS/ARO IS BASED ON CURRENT AVAILABILITY. SUBJECT TO CHANGE WITHOUT NOTICE AND BASED ON RECEIPT OF CONFIRMING ORDER. ARO WEEKS DOES NOT REFLECT ON-DOCK DELIVERY.
+
+F.O.B. POINT: ORIGIN. SHIPPING & HANDLING CHARGES WILL BE PREPAID AND ADDED TO INVOICE AS A SEPARATE LINE ITEM.
+
+FLUKE ACCEPTS VISA, MASTERCARD, AND AMERICAN EXPRESS.
+
+Fluke is ISO registered, Certificate No. U0018. We are a large business and not a minority or woman owned business. Prices quoted are valid for Sales/Shipments with ultimate destinations within US including US Territories unless otherwise noted.</textarea>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Signature Details</h2>
+                <div class="form-group">
+                    <label for="authorizedSignature">Authorized Signature Name</label>
+                    <input type="text" id="authorizedSignature" value="Jim Demaestri">
+                </div>
+                <div class="form-group">
+                    <label for="signatureTitle">Signature Title</label>
+                    <input type="text" id="signatureTitle" value="Regional Sales Manager">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Products</h2>
+                <div id="products">
+                    <div class="product-row">
+                        <div>
+                            <div class="form-group">
+                                <label>Line Item #</label>
+                                <input type="text" class="lineItem" value="6038193">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" class="description" value="DPQ_ETE-313-153, DPQ_ET6063 + DPQ_T80263 + INSIGHT EASYTRACK">
+                            </div>
+                            <div class="form-group">
+                                <label>Country of Origin</label>
+                                <input type="text" class="origin" value="United Kingdom">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <input type="number" class="quantity" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Unit Price</label>
+                                <input type="number" class="unitPrice" value="6066.90" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>UOM</label>
+                                <input type="text" class="uom" value="EACH">
+                            </div>
+                        </div>
+                        <div class="product-controls">
+                            <button class="remove-product">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="addProduct">Add Another Product</button>
+            </div>
+            
+            <div class="buttons">
+                <button id="updatePreview">Update Preview</button>
+                <button id="downloadPdf" class="download-btn">Download as PDF</button>
+                <button id="printQuotation" class="download-btn">Print/Save as PDF</button>
+            </div>
+            
+            <div id="quotationPreview" class="quotation">
+                <!-- Preview will be generated here by JavaScript -->
+            </div>
+            
+            <!-- Hidden container for PDF generation -->
+            <div id="pdfContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listener to the remove button for the initial product
+            document.querySelector('.remove-product').addEventListener('click', function() {
+                const productRow = this.closest('.product-row');
+                const productsDiv = document.getElementById('products');
+                if (productsDiv.children.length > 1) {
+                    productsDiv.removeChild(productRow);
+                } else {
+                    alert("You need to have at least one product.");
+                }
+            });
+            
+            // Initial preview generation
+            updateQuotationPreview();
+            
+            // Add product button event
+            document.getElementById('addProduct').addEventListener('click', function() {
+                const productsDiv = document.getElementById('products');
+                const newProduct = document.createElement('div');
+                newProduct.className = 'product-row';
+                newProduct.innerHTML = `
+                    <div>
+                        <div class="form-group">
+                            <label>Line Item #</label>
+                            <input type="text" class="lineItem" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" class="description" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Country of Origin</label>
+                            <input type="text" class="origin" value="">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" class="quantity" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit Price</label>
+                            <input type="number" class="unitPrice" value="0.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>UOM</label>
+                            <input type="text" class="uom" value="EACH">
+                        </div>
+                    </div>
+                    <div class="product-controls">
+                        <button class="remove-product">Remove</button>
+                    </div>
+                `;
+                productsDiv.appendChild(newProduct);
+                
+                // Add event listener to the remove button
+                newProduct.querySelector('.remove-product').addEventListener('click', function() {
+                    const productRow = this.closest('.product-row');
+                    const productsDiv = document.getElementById('products');
+                    if (productsDiv.children.length > 1) {
+                        productsDiv.removeChild(productRow);
+                    } else {
+                        alert("You need to have at least one product.");
+                    }
+                });
+            });
+            
+            // Update preview button event
+            document.getElementById('updatePreview').addEventListener('click', updateQuotationPreview);
+            
+            // Download PDF button event
+            document.getElementById('downloadPdf').addEventListener('click', function() {
+                // Show loading indicator
+                document.getElementById('loadingIndicator').style.display = 'flex';
+                
+                // Wait a bit for UI to update
+                setTimeout(function() {
+                    try {
+                        // Update preview to get latest content
+                        updateQuotationPreview();
+                        
+                        // Get the quotation preview element
+                        const element = document.getElementById('quotationPreview');
+                        
+                        // Check if element exists and has content
+                        if (!element || !element.innerHTML.trim()) {
+                            throw new Error('No content to generate PDF');
+                        }
+                        
+                        // Create a temporary container for PDF
+                        const tempDiv = document.createElement('div');
+                        tempDiv.style.position = 'absolute';
+                        tempDiv.style.left = '-9999px';
+                        tempDiv.style.top = '0';
+                        tempDiv.style.width = '210mm';
+                        tempDiv.style.backgroundColor = 'white';
+                        tempDiv.style.padding = '20px';
+                        tempDiv.style.fontFamily = 'Arial, sans-serif';
+                        tempDiv.style.fontSize = '12px';
+                        tempDiv.style.lineHeight = '1.4';
+                        tempDiv.innerHTML = element.innerHTML;
+                        
+                        // Add to body temporarily
+                        document.body.appendChild(tempDiv);
+                        
+                        // Configure PDF options
+                        const opt = {
+                            margin: 1,
+                            filename: `quotation_${document.getElementById('quoteNumber').value || Date.now()}.pdf`,
+                            image: { 
+                                type: 'jpeg', 
+                                quality: 0.98 
+                            },
+                            html2canvas: { 
+                                scale: 1.5,
+                                useCORS: true,
+                                allowTaint: true,
+                                backgroundColor: '#ffffff',
+                                width: tempDiv.scrollWidth,
+                                height: tempDiv.scrollHeight
+                            },
+                            jsPDF: { 
+                                unit: 'in', 
+                                format: 'letter', 
+                                orientation: 'portrait'
+                            }
+                        };
+                        
+                        // Generate PDF
+                        html2pdf()
+                            .set(opt)
+                            .from(tempDiv)
+                            .toPdf()
+                            .get('pdf')
+                            .then(function(pdf) {
+                                // Remove temporary element
+                                document.body.removeChild(tempDiv);
+                                
+                                // Save the PDF
+                                pdf.save(opt.filename);
+                                
+                                // Hide loading indicator
+                                document.getElementById('loadingIndicator').style.display = 'none';
+                            })
+                            .catch(function(error) {
+                                console.error('PDF Error:', error);
+                                
+                                // Remove temporary element if it exists
+                                if (document.body.contains(tempDiv)) {
+                                    document.body.removeChild(tempDiv);
+                                }
+                                
+                                // Show error and hide loading
+                                alert('PDF generation failed. Please try again.');
+                                document.getElementById('loadingIndicator').style.display = 'none';
+                            });
+                        
+                    } catch (error) {
+                        console.error('PDF generation error:', error);
+                        alert('Error generating PDF: ' + error.message);
+                        document.getElementById('loadingIndicator').style.display = 'none';
+                    }
+                }, 500);
+            });
+            
+            // Alternative Print/PDF button
+            document.getElementById('printQuotation').addEventListener('click', function() {
+                // Update preview first
+                updateQuotationPreview();
+                
+                // Get the quotation content
+                const quotationContent = document.getElementById('quotationPreview').innerHTML;
+                
+                // Create a new window for printing
+                const printWindow = window.open('', '_blank');
+                
+                // Write the content to the new window
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Quotation - ${document.getElementById('quoteNumber').value}</title>
+                        <style>
+                            body {
+                                font-family: Arial, sans-serif;
+                                margin: 20px;
+                                font-size: 12px;
+                                line-height: 1.4;
+                            }
+                            table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin: 10px 0;
+                            }
+                            th, td {
+                                border: 1px solid #333;
+                                padding: 4px;
+                                text-align: left;
+                                font-size: 11px;
+                            }
+                            th {
+                                background-color: #f0f0f0;
+                                font-weight: bold;
+                            }
+                            .quotation-header {
+                                text-align: center;
+                                margin-bottom: 20px;
+                                padding-bottom: 10px;
+                                border-bottom: 2px solid #0056b3;
+                            }
+                            .summary-table {
+                                width: 50%;
+                                margin-left: auto;
+                            }
+                            .detail-item {
+                                margin-bottom: 5px;
+                            }
+                            .detail-label {
+                                font-weight: bold;
+                            }
+                            .terms-section {
+                                margin-top: 20px;
+                                font-size: 10px;
+                            }
+                            .signature-area {
+                                margin-top: 30px;
+                                text-align: right;
+                            }
+                            @media print {
+                                body { margin: 0.5in; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${quotationContent}
+                    </body>
+                    </html>
+                `);
+                
+                // Close the document and print
+                printWindow.document.close();
+                
+                // Wait a bit then trigger print dialog
+                setTimeout(function() {
+                    printWindow.focus();
+                    printWindow.print();
+                }, 500);
+            });
+            
+            // Function to update the quotation preview
+            function updateQuotationPreview() {
+                const companyName = document.getElementById('companyName').value;
+                const companyAddress = document.getElementById('companyAddress').value;
+                const phone = document.getElementById('phone').value;
+                const fax = document.getElementById('fax').value;
+                const taxId = document.getElementById('taxId').value;
+                const duns = document.getElementById('duns').value;
+                const samUei = document.getElementById('samUei').value;
+                const customerNo = document.getElementById('customerNo').value;
+                
+                const quoteNumber = document.getElementById('quoteNumber').value;
+                const quoteDate = formatDate(document.getElementById('quoteDate').value);
+                const expiryDate = formatDate(document.getElementById('expiryDate').value);
+                const customerName = document.getElementById('customerName').value;
+                const customerAddress = document.getElementById('customerAddress').value.replace(/\n/g, '<br>');
+                const shipTo = document.getElementById('shipTo').value.replace(/\n/g, '<br>');
+                
+                // Get terms and signature details
+                const termsConditions = document.getElementById('termsConditions').value.replace(/\n/g, '<br>');
+                const authorizedSignature = document.getElementById('authorizedSignature').value;
+                const signatureTitle = document.getElementById('signatureTitle').value;
+                
+                // Get products
+                const productItems = document.querySelectorAll('.product-row');
+                let productsHTML = '';
+                let totalAmount = 0;
+                let totalWeight = 0;
+                
+                productItems.forEach(item => {
+                    const lineItem = item.querySelector('.lineItem').value;
+                    const description = item.querySelector('.description').value;
+                    const origin = item.querySelector('.origin').value;
+                    const quantity = parseInt(item.querySelector('.quantity').value) || 0;
+                    const unitPrice = parseFloat(item.querySelector('.unitPrice').value) || 0;
+                    const uom = item.querySelector('.uom').value || 'EACH';
+                    const extendedPrice = quantity * unitPrice;
+                    const unitWeight = (extendedPrice * 0.0009);
+                    totalAmount += extendedPrice;
+                    totalWeight += unitWeight;
+                    
+                    productsHTML += `
+                        <tr>
+                            <td>${lineItem}</td>
+                            <td>${quantity}</td>
+                            <td>${uom}</td>
+                            <td>${unitPrice.toFixed(2)}</td>
+                            <td>${unitPrice.toFixed(2)}</td>
+                            <td>0.00</td>
+                            <td>${extendedPrice.toFixed(2)}</td>
+                            <td>6</td>
+                            <td>${unitWeight.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="9">${description}<br><em>Country of Origin: ${origin}</em></td>
+                        </tr>
+                    `;
+                });
+                
+                // Generate the HTML content
+                const htmlContent = `
+                    <div class="quotation-header">
+                        <h2>${companyName}</h2>
+                        <p>${companyAddress.replace(/\n/g, '<br>')}</p>
+                        <p>Phone: ${phone} &nbsp;&nbsp;&nbsp; Fax: ${fax}</p>
+                        <p>FED TAX ID: ${taxId} &nbsp;&nbsp;&nbsp; DUNS NO: ${duns} &nbsp;&nbsp;&nbsp; SAM UEI: ${samUei}</p>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <p><strong>CUSTOMER NO:</strong> ${customerNo}</p>
+                        <p><strong>ATIN:</strong></p>
+                        <p><strong>${customerName}</strong><br>${customerAddress}</p>
+                    </div>
+                    
+                    <table>
+                        <tr>
+                            <th>QUOTE NO</th>
+                            <th>DATE</th>
+                            <th>EXP. DATE</th>
+                            <th>PAGE</th>
+                        </tr>
+                        <tr>
+                            <td>${quoteNumber}</td>
+                            <td>${quoteDate}</td>
+                            <td>${expiryDate}</td>
+                            <td>1 Of 2</td>
+                        </tr>
+                    </table>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">CUSTOMER REF NO:</span> QUOTE HOOP E SOLUTIONS
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">PAYMENT TERMS:</span> NET 30
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">AGREEMENT/CONTRACT NO:</span> United States
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">ULTIMATE DEST:</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">TERMS OF SALE:</span> FOB ORIGIN
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">COUNTRY REP:</span> DPQ DeMaestri, Jim
+                    </div>
+                    
+                    <div class="ship-to">
+                        <p><strong>SHIP TO:</strong><br>${shipTo}</p>
+                    </div>
+                    
+                    <p>Fluke is pleased to quote the following products. Resulting orders/inquiries should reference this quotation number.</p>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>LINE ITEM #</th>
+                                <th>QTY</th>
+                                <th>UOM</th>
+                                <th>UNIT PRICE</th>
+                                <th>NET PRICE</th>
+                                <th>SURCHARGE</th>
+                                <th>EXTENDED NET PRICE</th>
+                                <th>ARO WKS</th>
+                                <th>UNIT MT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productsHTML}
+                        </tbody>
+                    </table>
+                    
+                    <table class="summary-table">
+                        <tr>
+                            <td><strong>Total Tariff Surcharge</strong></td>
+                            <td>0.00</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Freight</strong></td>
+                            <td>0.00</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Taxable Amount</strong></td>
+                            <td>0.00</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tax Currency</strong></td>
+                            <td>0.00 USD</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Extended Price</strong></td>
+                            <td><strong>${totalAmount.toFixed(2)}</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="terms-section">
+                        <p><strong>TERMS & CONDITIONS:</strong></p>
+                        <p>${termsConditions}</p>
+                    </div>
+                    
+                    <div class="signature-area">
+                        <p>INVOICE WILL REFLECT NET AMOUNT ONLY</p>
+                        <br>
+                        <p>Authorized Signature: ${authorizedSignature}</p>
+                        <p>Title: ${signatureTitle}</p>
+                        <p>Date: ${quoteDate}</p>
+                    </div>
+                `;
+                
+                document.getElementById('quotationPreview').innerHTML = htmlContent;
+            }
+            
+            // Helper function to format date
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+                const year = date.getFullYear();
+                return `${day}-${month}-${year}`;
+            }
+        });
+    </script>
+</body>
+</html>
